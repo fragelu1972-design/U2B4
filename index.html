@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloque 4: Relación de Conceptos y Clasificaciones (Unidad 2)</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #2980b9;
+            --success: #27ae60;
+            --error: #c0392b;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        .timer-box {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .question-card {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-bottom: 12px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .option-item {
+            margin-bottom: 8px;
+        }
+        .option-label {
+            display: block;
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: var(--secondary);
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        .justification {
+            margin-top: 12px;
+            padding: 10px 15px;
+            background: #e8f4fd;
+            border-left: 4px solid var(--secondary);
+            font-size: 0.95rem;
+            color: #1e3a8a;
+            display: none;
+            border-radius: 0 6px 6px 0;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin: 0 10px;
+        }
+        .btn:hover {
+            background: #1f618d;
+        }
+        .btn-reset {
+            background: #7f8c8d;
+        }
+        .btn-reset:hover {
+            background: #6c7a89;
+        }
+        #results-section {
+            display: none;
+            background: #f8fafc;
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+        }
+        .stat-success { background: var(--success); }
+        .stat-error { background: var(--error); }
+        .stat-blank { background: var(--warning); }
+        
+        .correct-answer {
+            border-color: var(--success) !important;
+            background-color: #eafaf1 !important;
+        }
+        .incorrect-answer {
+            border-color: var(--error) !important;
+            background-color: #f5b7b1 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Bloque 4: Relación de Conceptos (Unidad 2)</h1>
+        <div class="timer-box" id="timer">00:00</div>
+    </header>
+
+    <div id="quiz-form">
+        <!-- Las preguntas se cargarán dinámicamente -->
+    </div>
+
+    <div class="btn-container">
+        <button class="btn" id="submit-btn" onclick="evaluarTest()">Corregir Test</button>
+        <button class="btn btn-reset" onclick="reiniciarTest()">Reiniciar</button>
+    </div>
+
+    <div id="results-section">
+        <h2>Resultados de la Evaluación</h2>
+        <div class="stats-grid">
+            <div class="stat-box stat-success">Aciertos: <span id="res-aciertos">0</span></div>
+            <div class="stat-box stat-error">Fallos: <span id="res-fallos">0</span></div>
+            <div class="stat-box stat-blank">En blanco: <span id="res-blancos">0</span></div>
+        </div>
+        <p id="res-mensaje" style="font-size: 1.2rem; font-weight: bold;"></p>
+    </div>
+</div>
+
+<script>
+    const datosPreguntas = [
+        { id: 1, q: "¿Cuál es la diferencia fundamental entre una reserva directa y una reserva realizada a través de una OTA respecto a la gestión del cliente?", opts: ["a) La reserva directa permite una comunicación personalizada y fidelización, mientras que en la OTA el cliente decide basándose en filtros y algoritmos sin contacto previo.", "b) La reserva directa requiere confirmación verbal obligatoria, mientras que la OTA no lo permite.", "c) En la reserva directa se aplican comisiones automáticas, mientras que en la OTA se debe negociar el precio final.", "d) La reserva directa suele ser más impersonal debido al uso de herramientas digitales, a diferencia del trato humano de las OTAs."], ans: 0, just: "La reserva directa facilita la fidelización y comunicación rica, mientras que la OTA estandariza el proceso mediante filtros y algoritmos, delegando la decisión al usuario[cite: 9]." },
+        { id: 2, q: "¿Qué ventaja estratégica ofrecen las centrales hoteleras de reservas frente a las centrales de distribución general?", opts: ["a) Permiten vender habitaciones de cualquier hotel sin acuerdos previos.", "b) Trabajan con tarifas y condiciones corporativas coherentes con la política interna del grupo, lo que reduce riesgos de error.", "c) Funcionan únicamente a través de GDS (Global Distribution Systems).", "d) No tienen capacidad para gestionar tarifas corporativas, a diferencia de las centrales generales."], ans: 1, just: "La ventaja es la depuración de la información y la coherencia con la política interna al ser gestionadas por cadenas o consorcios[cite: 9]." },
+        { id: 3, q: "¿Qué define el concepto de 'release' en la gestión de cupos (allotments)?", opts: ["a) La cantidad máxima de habitaciones que una agencia puede vender sin consultar al hotel.", "b) El momento en el que el hotel cede el control total de sus habitaciones a la agencia.", "c) El plazo máximo en el que la agencia debe devolver al hotel las habitaciones no vendidas sin penalización.", "d) La fecha en la que se confirma el pago total de la reserva de grupo."], ans: 2, just: "Es el plazo límite donde las habitaciones no vendidas vuelven al inventario general sin penalización[cite: 9]." },
+        { id: 4, q: "¿Por qué es fundamental la paridad tarifaria en la relación entre un hotel y sus distribuidores?", opts: ["a) Para garantizar que el hotel siempre venda por encima del precio del mercado.", "b) Para evitar que las agencias cobren comisiones excesivas a los clientes.", "c) Para evitar competencia desleal entre distribuidores y proteger el valor percibido del producto.", "d) Para asegurar que el hotel reciba siempre el pago por adelantado."], ans: 2, just: "Busca el equilibrio entre visibilidad y el mantenimiento del valor percibido del producto, evitando la competencia desleal[cite: 9]." },
+        { id: 5, q: "En el modelo de 'tarifa neta' con una agencia de viajes, ¿cuál es el beneficio principal para el intermediario?", opts: ["a) Recibir un porcentaje fijo sobre la tarifa pública establecida por el hotel.", "b) La diferencia entre el precio reducido que paga al hotel y el precio final que decide cobrar al cliente.", "c) Obtener acceso prioritario a las habitaciones en temporada alta.", "d) Poder modificar las políticas de cancelación del hotel a su conveniencia."], ans: 1, just: "El margen es la diferencia entre el precio neto (pagado al hotel) y el de venta al cliente, un sistema común en touroperadores[cite: 9]." },
+        { id: 6, q: "¿Qué sucede si una agencia no libera los cupos (allotments) antes de la fecha de 'release'?", opts: ["a) El hotel debe mantener la disponibilidad bloqueada indefinidamente.", "b) El hotel puede aplicar penalizaciones, exigir compensaciones o bloquear futuras asignaciones.", "c) La reserva se cancela automáticamente sin coste alguno para la agencia.", "d) Se aplican automáticamente las tarifas corporativas más bajas."], ans: 1, just: "El hotel debe proteger su inventario, por lo que el incumplimiento del release conlleva penalizaciones o bloqueo de futuros cupos[cite: 9]." },
+        { id: 7, q: "¿Qué función cumple el 'voucher' en la relación hotel-agencia?", opts: ["a) Es un documento exclusivo para el cliente sin valor legal para el hotel.", "b) Es la prueba documental que permite al hotel reclamar pagos, verificar condiciones y tomar decisiones operativas con seguridad.", "c) Sustituye el contrato comercial, permitiendo modificar tarifas unilateralmente.", "d) Es obligatorio solo para reservas realizadas a través de OTAs."], ans: 1, just: "Es la prueba documental que garantiza la seguridad operativa y financiera del hotel[cite: 9]." },
+        { id: 8, q: "¿Cuál es el principal riesgo operativo de no utilizar un 'channel manager' cuando se trabaja con múltiples canales de reserva?", opts: ["a) Pérdida de datos de contacto de los clientes.", "b) La imposibilidad de aplicar tarifas diferentes según la temporada.", "c) El riesgo de sufrir 'overbooking' por información de disponibilidad desactualizada.", "d) El aumento de las comisiones pagadas a las agencias."], ans: 2, just: "La falta de sincronización en tiempo real es la causa principal de las sobreventas (overbooking)[cite: 9]." },
+        { id: 9, q: "En la clasificación de reservas, ¿cómo se diferencia la gestión de una 'reserva particular' frente a una de 'touroperador'?", opts: ["a) No hay diferencia, ambas siguen el mismo protocolo de registro.", "b) La particular requiere comunicación personalizada, mientras que la del touroperador sigue acuerdos contractuales predefinidos.", "c) La particular se registra en el PMS, mientras que la del touroperador se registra solo en papel.", "d) La particular es siempre más rentable, mientras que el touroperador es siempre de bajo coste."], ans: 1, just: "La reserva particular busca una relación personalizada, mientras que la del touroperador es contractual y bajo normas predefinidas[cite: 9]." },
+        { id: 10, q: "¿Por qué la 'confirmación verbal' durante una reserva telefónica no sustituye a la confirmación formal?", opts: ["a) Porque carece de valor jurídico y no garantiza la integridad de los datos en el sistema.", "b) Porque los hoteles tienen prohibido confirmar reservas por teléfono.", "c) Porque solo es válida si se realiza en presencia de un supervisor.", "d) Porque siempre debe ir acompañada de un pago por adelantado inmediato."], ans: 0, just: "La confirmación verbal es meramente informativa; la formal debe quedar documentada en el sistema para tener validez jurídica y operativa[cite: 9]." },
+        { id: 11, q: "Al registrar los datos de una reserva, ¿por qué es crítico registrar el 'canal de origen'?", opts: ["a) Para saber si el cliente prefiere habitaciones con vista exterior.", "b) Porque determina las comisiones, tarifas aplicables y el procedimiento operativo de gestión.", "c) Porque ayuda a marketing a realizar campañas de publicidad en redes sociales.", "d) Es irrelevante, lo único importante es la fecha de llegada."], ans: 1, just: "El canal determina las comisiones, las tarifas y el flujo de trabajo operativo necesario[cite: 9]." },
+        { id: 12, q: "¿Qué implica una 'asignación provisional' o bloqueo de habitación en el PMS?", opts: ["a) La elección definitiva del número de habitación específico para el huésped.", "b) Proteger el inventario de una tipología para que no se venda por otros canales.", "c) La cancelación automática de cualquier otra reserva en esa categoría.", "d) El cobro inmediato de la reserva a través del sistema bancario."], ans: 1, just: "Protege el inventario para asegurar disponibilidad, impidiendo que esa unidad se venda por otros canales[cite: 9]." },
+        { id: 13, q: "¿Qué diferencia principal existe entre una reserva de grupo y una reserva individual en cuanto a las garantías de pago?", opts: ["a) Las individuales requieren depósito del 50%, mientras que los grupos no pagan garantía.", "b) Las de grupo suelen requerir un porcentaje de depósito por fases, mientras que en las individuales suele ser una tarjeta de crédito.", "c) No hay diferencia, ambos requieren depósito del 100%.", "d) Las individuales siempre requieren prepago total, mientras que los grupos pagan tras el check-out."], ans: 1, just: "Debido a su magnitud, las reservas de grupo utilizan depósitos escalonados, a diferencia de la tarjeta de crédito en individuales[cite: 9]." },
+        { id: 14, q: "¿Cómo influye el 'contenido del hotel' (fotos, descripciones) en la venta a través de una OTA?", opts: ["a) Es irrelevante, ya que el algoritmo solo se basa en el precio.", "b) Es parte fundamental del producto y afecta directamente al ranking de visibilidad del hotel.", "c) Solo es importante si el hotel tiene más de 5 estrellas.", "d) Debe ser enviado manualmente al cliente después de cada reserva."], ans: 1, just: "El contenido visual y descriptivo es clave para posicionarse en los motores de búsqueda de las OTAs[cite: 9]." },
+        { id: 15, q: "¿Qué debe verificar el personal antes de aceptar una solicitud con 'tarifa corporativa'?", opts: ["a) Que el cliente haya reservado a través de una página web pública.", "b) Que se cumplan los criterios como identificación de la empresa, convenio vigente y volumen de pernoctaciones.", "c) Que el cliente sea mayor de 65 años.", "d) Que la estancia sea superior a 10 noches obligatoriamente."], ans: 1, just: "La tarifa corporativa no es general; requiere validación de convenios y volúmenes pactados para evitar pérdidas de rentabilidad[cite: 9]." },
+        { id: 16, q: "¿Qué consecuencias puede tener una reserva aceptada de forma incompleta en el PMS?", opts: ["a) Ninguna, siempre que se registre el nombre del huésped.", "b) Puede generar errores en la facturación, confusión en housekeeping y problemas en la previsión de servicios.", "c) Solo afecta a la estética del informe de ocupación.", "d) Obliga al hotel a mejorar automáticamente la categoría de habitación sin coste."], ans: 1, just: "Un registro incompleto genera ineficiencias en cascada (recepción, limpieza, facturación)[cite: 9]." },
+        { id: 17, q: "¿En qué se diferencian las tarifas 'no reembolsables' de las 'flexibles'?", opts: ["a) Las no reembolsables permiten cambios de fechas sin coste, mientras que las flexibles no.", "b) Las flexibles permiten cancelación gratuita hasta cierto plazo, mientras que las no reembolsables no aceptan cambios ni devoluciones.", "c) Ambas tienen las mismas políticas de cancelación.", "d) Las no reembolsables siempre son más baratas, pero requieren pago tras el check-out."], ans: 1, just: "La flexibilidad se paga con mayor libertad de cancelación, mientras que la no reembolsable garantiza el ingreso a cambio de restricciones[cite: 9]." },
+        { id: 18, q: "¿Qué diferencia principal existe entre el 'Overbooking' como técnica comercial y como error de gestión?", opts: ["a) Como técnica es una estrategia de maximización de ingresos, mientras que como error es una falta de control en la disponibilidad.", "b) No hay diferencia, ambas se consideran errores de gestión.", "c) Como técnica es ilegal, mientras que como error es una práctica recomendada.", "d) Como técnica requiere permiso del cliente, mientras que como error no."], ans: 0, just: "La técnica busca maximizar ingresos prediciendo cancelaciones, mientras que el error es una falla técnica de gestión[cite: 9]." },
+        { id: 19, q: "¿Por qué es vital identificar el 'segmento de mercado' al que pertenece una reserva?", opts: ["a) Para decidir si se le da una habitación con vistas o no.", "b) Porque permite ajustar las estrategias de venta, servicios adicionales y expectativas del cliente.", "c) Porque el software PMS solo permite registrar tres tipos de clientes.", "d) Porque ayuda a cobrar comisiones diferentes por habitación."], ans: 1, just: "Conocer el segmento (corporativo, ocio, grupo) personaliza la oferta y el trato esperado[cite: 9]." },
+        { id: 20, q: "¿Qué se entiende por 'garantía de reserva' en la gestión de recepción?", opts: ["a) El compromiso del cliente de no usar las instalaciones del hotel.", "b) Un método (tarjeta de crédito, pago anticipado) que asegura el cobro ante un 'no show' o cancelación tardía.", "c) Un contrato firmado por un notario que obliga al hotel a dar una habitación.", "d) La promesa verbal de llegada antes de las 18:00 horas."], ans: 1, just: "La garantía asegura el pago frente a un 'no show' o cancelación fuera de plazo[cite: 9]." },
+        { id: 21, q: "¿Qué relación existe entre el 'inventario' y el 'PMS' en un hotel?", opts: ["a) El inventario es un documento físico que se consulta solo al final del mes.", "b) El PMS es el sistema que gestiona el inventario en tiempo real, permitiendo su venta y control.", "c) El inventario y el PMS son conceptos totalmente independientes sin conexión.", "d) El inventario solo se actualiza manualmente una vez al día."], ans: 1, just: "El PMS es la herramienta tecnológica que centraliza y controla la disponibilidad en tiempo real[cite: 9]." },
+        { id: 22, q: "¿Por qué es fundamental registrar el 'tiempo estimado de llegada' (ETA) en una reserva?", opts: ["a) Para cobrar un suplemento por llegar tarde.", "b) Para organizar la operativa de limpieza y recepción, evitando largas esperas al cliente.", "c) Es un dato opcional que no afecta a la gestión del hotel.", "d) Solo sirve para saber si el cliente llegará antes o después del desayuno."], ans: 1, just: "La ETA permite coordinar los equipos de recepción y limpieza para mejorar la experiencia del huésped[cite: 9]." },
+        { id: 23, q: "¿Cuál es el propósito del 'reporte de disponibilidad' diario?", opts: ["a) Informar a los empleados sobre los cumpleaños de los huéspedes.", "b) Facilitar la toma de decisiones sobre precios, cierres de ventas y gestión de sobreventa.", "c) Listar únicamente las habitaciones que están fuera de servicio por mantenimiento.", "d) Servir como documento publicitario para los clientes."], ans: 1, just: "Este reporte es una herramienta estratégica para ajustar precios y capacidad operativa[cite: 9]." },
+        { id: 24, q: "¿Qué implica una 'reserva con garantía de tarjeta de crédito' frente a una 'sin garantía'?", opts: ["a) Ninguna diferencia, el hotel corre el mismo riesgo en ambos casos.", "b) La garantizada permite al hotel cargar penalizaciones si no se cumple el contrato, mientras que la otra no.", "c) La no garantizada es siempre más cara para el cliente.", "d) La garantizada requiere el pago total por adelantado siempre."], ans: 1, just: "La garantía financiera (tarjeta de crédito) permite legalmente cobrar ante incumplimientos del cliente[cite: 9]." },
+        { id: 25, q: "¿Por qué las políticas de cancelación deben ser claras desde el momento de la reserva?", opts: ["a) Para que el hotel pueda cambiar los precios cuando quiera.", "b) Para evitar conflictos legales y garantizar la transparencia entre el hotel y el cliente.", "c) Solo son necesarias si el hotel tiene más de 200 habitaciones.", "d) Es una exigencia exclusiva para reservas telefónicas."], ans: 1, just: "La transparencia en las condiciones previene litigios y confusiones legales[cite: 9]." },
+        { id: 26, q: "¿Qué diferencia un 'bloqueo técnico' de una habitación de una 'reserva'?", opts: ["a) El bloqueo técnico retira la habitación de la venta por mantenimiento o uso interno, no por una reserva de cliente.", "b) El bloqueo técnico es una reserva especial que cuesta el doble.", "c) No hay diferencia, ambos conceptos bloquean la habitación.", "d) Una reserva siempre requiere un contrato, mientras que un bloqueo técnico es informal."], ans: 0, just: "Los bloqueos técnicos retiran inventario para mantenimiento, no para venta a terceros[cite: 9]." },
+        { id: 27, q: "¿Qué es el 'No Show' y cuál es su impacto en la gestión de reservas?", opts: ["a) Es cuando un cliente se va sin pagar, afectando la caja.", "b) Es la no presentación del cliente, lo que supone una pérdida de ingresos potenciales si no hay garantía de cobro.", "c) Es cuando el hotel no tiene habitaciones disponibles, generando una multa.", "d) Es el servicio de limpieza que no se realiza en una habitación ocupada."], ans: 1, just: "El 'no show' sin garantía representa una pérdida directa de ingresos potenciales[cite: 9]." },
+        { id: 28, q: "¿Cómo influye el 'tipo de habitación' en la gestión de una reserva?", opts: ["a) No influye, todas las habitaciones son iguales en el PMS.", "b) Determina el precio, la ocupación máxima y las preferencias operativas de la reserva.", "c) Solo sirve para saber qué color de toallas poner.", "d) Se decide al azar cuando el cliente llega al hotel."], ans: 1, just: "El tipo de habitación define los parámetros fundamentales de la reserva (precio y ocupación)[cite: 9]." },
+        { id: 29, q: "¿Qué se busca lograr al utilizar 'tarifas dinámicas'?", opts: ["a) Cobrar siempre el mismo precio durante todo el año.", "b) Adaptar los precios a la demanda real del mercado para optimizar la rentabilidad.", "c) Reducir el número de reservas recibidas por internet.", "d) Aumentar los costes operativos del departamento de recepción."], ans: 1, just: "La tarificación dinámica ajusta precios según la oferta y demanda para maximizar beneficios[cite: 9]." },
+        { id: 30, q: "¿Qué papel juega el 'histórico de reservas' en la gestión de nuevos clientes?", opts: ["a) No es útil, cada cliente debe tratarse como si fuera la primera vez.", "b) Permite conocer preferencias, comportamientos y ofrecer un servicio personalizado.", "c) Solo sirve para calcular impuestos al final del año.", "d) Se utiliza únicamente para enviar publicidad no deseada."], ans: 1, just: "El historial permite personalizar la estancia y fidelizar al cliente mediante el conocimiento previo[cite: 9]." },
+        { id: 31, q: "¿Qué es una 'reserva abierta' o 'de estancias múltiples'?", opts: ["a) Una reserva donde el cliente aún no ha decidido cuándo irse.", "b) Una reserva que permite al cliente cambiar de hotel cada día.", "c) Una reserva que no incluye desayuno ni servicios básicos.", "d) Una reserva que solo se puede hacer por correo postal."], ans: 0, just: "Una reserva abierta permite flexibilidad en las fechas de estancia[cite: 9]." },
+        { id: 32, q: "¿Qué se debe verificar al recibir un 'voucher' de agencia?", opts: ["a) Solo la fecha de llegada.", "b) La validez del documento, los servicios incluidos, las fechas y los datos del titular.", "c) No es necesario verificar nada, se acepta siempre.", "d) Si el documento tiene un sello oficial en color rojo."], ans: 1, just: "El voucher es un documento contable y operativo que debe ser validado totalmente[cite: 9]." },
+        { id: 33, q: "¿Por qué es fundamental la 'confirmación de reserva' enviada al cliente?", opts: ["a) Porque legalmente obliga al hotel a ofrecer habitaciones más caras de lo pactado.", "b) Porque actúa como contrato, confirma los datos y da seguridad al cliente sobre su estancia.", "c) Es una cortesía sin valor legal alguno.", "d) Porque el sistema no deja entrar al cliente si no tiene el papel."], ans: 1, just: "La confirmación formal es la base contractual que da seguridad a ambas partes[cite: 9]." },
+        { id: 34, q: "¿Qué es el 'Rooming List' en el contexto de grupos?", opts: ["a) Una lista de precios que el grupo debe pagar.", "b) La relación detallada de nombres y distribución de los huéspedes en las habitaciones.", "c) Un documento de mantenimiento para reparar habitaciones.", "d) El menú que el grupo elegirá durante su estancia."], ans: 1, just: "El Rooming List es esencial para organizar la asignación de habitaciones a los miembros de un grupo[cite: 9]." },
+        { id: 35, q: "¿Cuál es el procedimiento técnico recomendado ante una solicitud de modificación de reserva de un cliente?", opts: ["a) Realizar el cambio verbalmente y olvidar actualizar el sistema.", "b) Comprobar la disponibilidad, aplicar las nuevas condiciones tarifarias y enviar una confirmación actualizada desde el PMS.", "c) Cancelar la reserva original y pedirle al cliente que haga una nueva desde cero sin verificar nada.", "d) Ignorar la solicitud si la reserva original ya fue confirmada."], ans: 1, just: "Requiere actualización formal en el sistema para evitar errores operativos[cite: 9]." },
+        { id: 36, q: "¿Qué función cumple el 'Channel Manager' en la distribución hotelera?", opts: ["a) Es un empleado encargado de llamar a las agencias.", "b) Es una herramienta tecnológica que sincroniza automáticamente las tarifas y disponibilidad en todos los canales de venta en tiempo real.", "c) Es un documento donde se anotan las comisiones de las agencias.", "d) Es el responsable de limpiar las habitaciones asignadas por agencias."], ans: 1, just: "Herramienta tecnológica vital para la sincronización multicanal[cite: 9]." },
+        { id: 37, q: "¿Qué se entiende por 'tarifa rack' o tarifa oficial en un hotel?", opts: ["a) Es el precio mínimo que el hotel puede cobrar por ley.", "b) Es la tarifa base más alta del hotel, que sirve de referencia y sobre la cual se aplican los descuentos.", "c) Es el precio que pagan exclusivamente los empleados del hotel.", "d) Es un precio que solo existe en las agencias de viajes online."], ans: 1, just: "Precio de referencia máximo sobre el que se aplican descuentos negociados[cite: 9]." },
+        { id: 38, q: "¿Por qué es crítico el 'cierre de ventas' (sell limit) en la gestión de disponibilidad?", opts: ["a) Para impedir que el hotel se llene y los empleados trabajen menos.", "b) Para evitar sobreventas (overbooking) en momentos de alta demanda cuando el hotel está cerca de su capacidad máxima.", "c) Para cobrar más dinero a los clientes que llegan tarde.", "d) Para asegurar que todas las habitaciones estén ocupadas por el mismo tipo de cliente."], ans: 1, just: "Mecanismo de control para evitar sobreventas en momentos críticos[cite: 9]." },
+        { id: 39, q: "¿Qué relación tiene la 'política de cancelación' con la conversión de reservas?", opts: ["a) No tiene relación alguna, el cliente no lee las políticas.", "b) Una política flexible suele aumentar la conversión de reservas al reducir el riesgo percibido por el cliente.", "c) Una política más estricta siempre garantiza más ingresos inmediatos.", "d) La política de cancelación solo es relevante para las reservas de grupos."], ans: 1, just: "A menor riesgo percibido por el cliente, mayor tasa de conversión[cite: 9]." },
+        { id: 40, q: "¿Qué se debe hacer si un cliente llega sin reserva (walk-in)?", opts: ["a) Rechazarlo siempre por seguridad.", "b) Consultar el estado de disponibilidad en el PMS, ofrecer la mejor tarifa disponible y formalizar el registro completo.", "c) Cobrarle el triple de la tarifa normal.", "d) Pedirle que espere en el lobby hasta que alguien más cancele."], ans: 1, just: "El procedimiento estándar garantiza la ocupación y el registro formal en el PMS[cite: 9]." },
+        { id: 41, q: "¿Cuál es la diferencia entre 'bloqueo de habitación' y 'reserva confirmada'?", opts: ["a) No hay diferencia, son sinónimos.", "b) La reserva implica un contrato con un huésped; el bloqueo es una acción técnica (mantenimiento o uso interno) que impide la venta.", "c) El bloqueo es para siempre y la reserva es temporal.", "d) La reserva solo se hace por teléfono y el bloqueo por internet."], ans: 1, just: "Distingue entre ocupación por cliente y retiro de inventario por operativa técnica[cite: 9]." },
+        { id: 42, q: "¿Qué significa 'vender en paridad'?", opts: ["a) Vender la habitación al mismo precio en todos los canales de distribución.", "b) Vender siempre la habitación más barata primero.", "c) Vender el mismo número de habitaciones cada día.", "d) Vender solo a parejas."], ans: 0, just: "Estrategia de coherencia tarifaria en todos los canales de distribución[cite: 9]." },
+        { id: 43, q: "¿Por qué es importante registrar el motivo de la estancia (negocios, vacaciones, evento)?", opts: ["a) Para poder ofrecer servicios adicionales y experiencias personalizadas que aporten valor al huésped.", "b) Para decidir quién limpia la habitación.", "c) Para cobrar más impuestos.", "d) Es un dato que solo se registra en hoteles de lujo."], ans: 0, just: "Permite adaptar los servicios para mejorar la experiencia del cliente[cite: 9]." },
+        { id: 44, q: "¿Qué es el 'overbooking' y por qué se practica?", opts: ["a) Es un error que los hoteles cometen a propósito.", "b) Es una técnica basada en la estadística para compensar posibles cancelaciones o 'no shows' y asegurar una ocupación óptima.", "c) Es una forma de multar a los clientes.", "d) Es una estrategia para cerrar el hotel temporalmente."], ans: 1, just: "Técnica estadística para optimizar la ocupación ante cancelaciones[cite: 9]." },
+        { id: 45, q: "¿Qué documento es esencial para la gestión operativa de un grupo de turistas?", opts: ["a) La factura de electricidad.", "b) El 'Rooming List', que detalla la distribución de los clientes en las habitaciones asignadas.", "c) El contrato de mantenimiento de los ascensores.", "d) La publicidad del hotel."], ans: 1, just: "Documento fundamental para la organización logística de grupos[cite: 9]." },
+        { id: 46, q: "¿Qué es un 'depósito de garantía' y en qué casos se solicita habitualmente?", opts: ["a) Es el cobro íntegro de la estancia al realizar el check-out, solicitado a todos los clientes.", "b) Es un pago parcial o total solicitado antes de la llegada para asegurar la reserva, común en grupos o estancias largas.", "c) Es un documento que el cliente firma prometiendo no dañar el mobiliario.", "d) Es el pago de las tasas turísticas que se realiza al entrar en el hotel."], ans: 1, just: "Garantía financiera estándar ante cancelaciones o impagos[cite: 9]." },
+        { id: 47, q: "¿Cuál es la relación entre el 'Allotment' y el 'Cupo'?", opts: ["a) Son términos opuestos; el primero es una venta directa y el segundo una reserva de grupo.", "b) Son sinónimos; ambos se refieren al número de habitaciones reservadas por un intermediario que el hotel debe mantener disponibles.", "c) El allotment es el pago y el cupo es la habitación.", "d) No tienen ninguna relación en la gestión de reservas."], ans: 1, just: "Términos equivalentes referidos a inventario bloqueado para terceros[cite: 9]." },
+        { id: 48, q: "En el contexto de un 'GDS' (Global Distribution System), ¿qué relación existe con el inventario del hotel?", opts: ["a) El GDS es el sistema de limpieza del hotel.", "b) El GDS permite que agencias de todo el mundo vean y reserven el inventario del hotel en tiempo real.", "c) El GDS solo funciona para hoteles de aeropuertos.", "d) El GDS no tiene conexión con el inventario, solo con las tarifas."], ans: 1, just: "Sistema de distribución global que conecta inventarios hoteleros con el mercado internacional[cite: 9]." },
+        { id: 49, q: "¿Por qué es importante la 'conciliación de facturas' con las agencias de viajes?", opts: ["a) Para aumentar el precio de la habitación tras la estancia.", "b) Para asegurar que los servicios facturados coinciden con los servicios realmente prestados y las comisiones pactadas.", "c) No es importante, las agencias siempre pagan lo correcto.", "d) Para cambiar la fecha de entrada de los clientes."], ans: 1, just: "Control financiero necesario para verificar servicios prestados frente a comisiones[cite: 9]." },
+        { id: 50, q: "¿Qué diferencia principal existe entre 'tarifa neta' y 'tarifa comisionable'?", opts: ["a) En la neta, el hotel cobra un precio fijo al intermediario; en la comisionable, el hotel cobra al cliente y luego paga una comisión al intermediario.", "b) No hay diferencia, ambas son exactamente lo mismo para el hotel.", "c) La tarifa comisionable es siempre más barata para el hotel.", "d) La tarifa neta solo se usa para grupos y la comisionable para clientes individuales."], ans: 0, just: "Diferencia el margen del intermediario (neta) del pago por gestión tras el cobro (comisionable)[cite: 9]." }
+    ];
+
+    let timerInterval;
+    let secondsElapsed = 0;
+
+    function iniciarTemporizador() {
+        clearInterval(timerInterval);
+        secondsElapsed = 0;
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            document.getElementById('timer').textContent = `${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-form');
+        let html = '';
+        datosPreguntas.forEach((item, index) => {
+            let optionsWithIndex = item.opts.map((opt, i) => ({ text: opt, originalIndex: i }));
+            
+            // Mezclar opciones
+            optionsWithIndex.sort((a, b) => (item.id + a.originalIndex) % 2 === 0 ? 1 : -1);
+
+            html += `
+                <div class="question-card" id="card-${index}">
+                    <div class="question-title">${item.id}. ${item.q}</div>
+                    <ul class="options-list">
+            `;
+            optionsWithIndex.forEach((optObj, optIndex) => {
+                const isCorrectOriginal = (optObj.originalIndex === item.ans);
+                html += `
+                    <li class="option-item">
+                        <label class="option-label" id="label-${index}-${optIndex}">
+                            <input type="radio" name="p-${index}" value="${isCorrectOriginal ? '1' : '0'}">
+                            ${optObj.text}
+                        </label>
+                    </li>
+                `;
+            });
+            html += `
+                    </ul>
+                    <div class="justification" id="just-${index}">
+                        <strong>Justificación:</strong> ${item.just}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        iniciarTemporizador();
+    }
+
+    function evaluarTest() {
+        clearInterval(timerInterval);
+        let aciertos = 0;
+        let fallos = 0;
+        let blancos = 0;
+
+        datosPreguntas.forEach((item, index) => {
+            const radios = document.getElementsByName(`p-${index}`);
+            let seleccionada = -1;
+            let correctRadioIndex = -1;
+
+            radios.forEach((radio, optIndex) => {
+                if (radio.value === '1') {
+                    correctRadioIndex = optIndex;
+                }
+                if (radio.checked) {
+                    seleccionada = optIndex;
+                }
+            });
+
+            const justDiv = document.getElementById(`just-${index}`);
+            justDiv.style.display = 'block';
+
+            radios.forEach((radio, optIndex) => {
+                const label = document.getElementById(`label-${index}-${optIndex}`);
+                label.classList.remove('correct-answer', 'incorrect-answer');
+                if (optIndex === correctRadioIndex) {
+                    label.classList.add('correct-answer');
+                }
+            });
+
+            if (seleccionada === -1) {
+                blancos++;
+            } else if (seleccionada === correctRadioIndex) {
+                aciertos++;
+            } else {
+                fallos++;
+                const wrongLabel = document.getElementById(`label-${index}-${seleccionada}`);
+                wrongLabel.classList.add('incorrect-answer');
+            }
+        });
+
+        document.getElementById('res-aciertos').textContent = aciertos;
+        document.getElementById('res-fallos').textContent = fallos;
+        document.getElementById('res-blancos').textContent = blancos;
+        
+        const porcentaje = Math.round((aciertos / datosPreguntas.length) * 100);
+        document.getElementById('res-mensaje').textContent = `Nota final: ${porcentaje}% de aciertos (${aciertos} de ${datosPreguntas.length})`;
+        
+        const resultsSection = document.getElementById('results-section');
+        resultsSection.style.display = 'block';
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function reiniciarTest() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('results-section').style.display = 'none';
+        renderQuiz();
+    }
+
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
